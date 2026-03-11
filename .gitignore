@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# VSCode
+.vscode/
+*.code-workspace
+
+# Node (if you ever add a build step)
+node_modules/
+npm-debug.log
+
+# Environment files
+.env
+.env.local
+
+# Keep the images folder but ignore actual image files
+# (don't commit large photos to Git — use a CDN or image host)
+site/images/*.jpg
+site/images/*.jpeg
+site/images/*.png
+site/images/*.webp
+site/images/*.gif
+# Exception: keep the README
+!site/images/README.md
