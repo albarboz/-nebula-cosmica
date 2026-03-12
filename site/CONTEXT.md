@@ -1,75 +1,74 @@
-# site/ — Website Code
+# site/ — Website Code (React + Vite)
 
-The actual website. Three files: `index.html` · `css/style.css` · `js/main.js`
+React 18 · Vite 5 · TypeScript · Framer Motion 11
+
+**Dev:** `cd site && npm run dev` → http://localhost:5173
+**Build:** `npm run build` → output in `site/dist/`
 
 ---
 
 ## File Map
 
-| File | Contains | Edit When |
+| Path | Contains | Edit When |
 |------|----------|-----------|
-| `index.html` | All HTML structure + inline content | Adding sections, events, services |
-| `css/style.css` | All styles, CSS variables, animations | Changing colors, layout, spacing |
-| `js/main.js` | Canvas animation, language toggle, form, cursor | Changing bilingual text, adding JS behavior |
-| `images/` | All photos | Adding/swapping photos |
+| `src/data/content.ts` | All bilingual copy (ES + EN) — single source of truth | Changing any text, prices, dates |
+| `src/styles/globals.css` | CSS variables, resets, utility classes, keyframes | Changing colors, spacing, animations |
+| `src/context/LanguageContext.tsx` | ES/EN toggle state | Changing language logic |
+| `src/components/sections/` | One file per section | Editing layout of a section |
+| `src/components/ui/` | Mandala, particles, cursor, divider | Editing visual effects |
+| `src/components/layout/` | Nav, Footer | Editing nav links, footer |
+| `public/images/` | Drop photos here | Adding/swapping photos |
 
 ---
 
-## Key Locations in index.html
+## Section Components
 
-| Section | Find by | Notes |
-|---------|---------|-------|
-| Hero | `id="home"` | Title, tagline, CTAs |
-| About | `id="about"` | Photo + bio text |
-| Services | `id="services"` | 6 `.service-card` divs |
-| Events | `id="events"` | `.event-card` divs |
-| Contact | `id="contact"` | Form + channel info |
+| File | Section ID | Notes |
+|------|-----------|-------|
+| `sections/Hero.tsx` | `#hero` | Mandala + particles + stagger entrance |
+| `sections/About.tsx` | `#about` | Rotating rings, scroll-triggered |
+| `sections/Services.tsx` | `#services` | 6 cards, stagger on scroll |
+| `sections/Events.tsx` | `#events` | Slide-in from opposite sides |
+| `sections/Contact.tsx` | `#contact` | Form CTA |
 
 ---
 
 ## Bilingual System
 
-All user-facing text uses `data-lang="key"` attributes.
-The actual text values live in `js/main.js` → `LANG.es` and `LANG.en` objects.
+All text lives in `src/data/content.ts`, typed and organized by section.
 
 **To change any text:**
-1. Find the `data-lang="key"` in `index.html`
-2. Update `LANG.es[key]` and `LANG.en[key]` in `main.js`
-3. The toggle button handles the rest automatically
+1. Edit the `es` and `en` entries in `content.ts` for the relevant section
+2. The `useLang()` hook and `LanguageContext` handle the rest at runtime
+
+**To add a new service (S-07):**
+1. Add entry to `content/services.md` (canonical source)
+2. Add `ServiceItem` object to `services.es.items` and `services.en.items` in `content.ts`
+3. The `Services.tsx` grid renders it automatically — no HTML to touch
+
+**To add a new event:**
+1. Add entry to `content/events.md` (canonical source)
+2. Add `EventItem` object to `events.es.items` and `events.en.items` in `content.ts`
+3. The `Events.tsx` grid renders it automatically
 
 ---
 
-## Adding a Photo (About Section)
+## Adding a Photo
 
-Find in `index.html`:
-```html
-<!-- INSTRUCCIÓN: Reemplaza esta imagen con la tuya -->
-```
-Replace the `<svg>` block with:
-```html
-<img src="images/foto-principal.jpg" alt="Tu nombre" style="width:100%;height:100%;object-fit:cover">
-```
-
-## Adding a New Service Card
-
-Copy an existing `.service-card` div in the `#services` section.
-Update: badge number, SVG icon, `h3` title, `p` description, price, link text.
-Add the copy to `content/services.md` first.
-
-## Adding a New Event Card
-
-Copy an existing `.event-card` div in the `#events` section.
-Required fields: tag, title, tagline, date, location, phone, price block, includes list, CTA button.
-Add the event data to `content/events.md` first.
+Drop image into `public/images/`. Reference in a component as `/images/filename.jpg`.
+For the About section hero image, edit `sections/About.tsx` and replace the decorative rings div.
 
 ---
 
-## CSS Variables Quick Reference
+## Colors — Quick Reference
 
-All colors are in `css/style.css` `:root {}`.
-See `brand-vault/visual-identity.md` for the full palette with hex values.
+All brand tokens live in `src/styles/globals.css` `:root {}`.
+See `brand-vault/visual-identity.md` for the canonical hex palette.
 
 ## Form — Making it Send Real Emails
 
-See `docs/formspree.md` for step-by-step instructions.
-Current behavior: shows success message only (no actual email sent).
+In `sections/Contact.tsx`, find `handleSubmit` and:
+1. Remove `e.preventDefault()`
+2. Set `action="https://formspree.io/f/YOUR_ID"` and `method="POST"` on the `<form>`
+
+See `docs/formspree.md` for step-by-step Formspree setup.
